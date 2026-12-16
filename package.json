@@ -16,6 +16,7 @@
     "cookie-parser": "1.4.7",
     "express": "5.2.1",
     "mithril": "2.3.8",
+    "mqtt": "^5.18.0",
     "pg": "8.23.1",
     "pg-hstore": "2.3.4",
     "sanitize-html": "2.18.0",

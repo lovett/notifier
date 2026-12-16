@@ -28,6 +28,9 @@ Default: `postgres://notifier@localhost:5432/notifier`.
 `NOTIFIER_HTTP_PORT`: The port the server should listen on.
 Default: `8080`.
 
+`NOTIFIER_MQTT_BROKER`: URL of an MQTT broker that will publish messages to the application.
+Default: empty.
+
 `NOTIFIER_PUBLIC_DIR`: The filesystem path of the public directory.
 Default: `./public`.
 
@@ -66,6 +69,13 @@ listen_addresses = '*'
 
 Other approaches are possible, but this one is decent.
 
+## MQTT
+If the NOTIFIER_MQTT_BROKER environment variable is set, notifier will connect to it at startup and subscribe to the topic `notifier/+`.
+
+MQTT message payloads should contain a JSON string of message fields described above. The MQTT broker should send new messages to `notifier/send`. Remvoals should be sent to `notifier/clear` and specify a localId.
+
+MQTT message payloads must specify a recipient so that notifier can direct them to the intended user. An MQTT message can only have one recipient.
+
 
 ## User setup
 Notifier is multi-user. To add a user via the container image, run:
@@ -101,6 +111,7 @@ The endpoint for sending messages is `/message`. It accepts POST requests with t
 
 **url**: An offsite link. When set, the notification is clickable in the browser UI.
 
+**recipient**: Username of the user that should receive the message.
 
 ## What it's made of
   - [Mithril](https://mithril.js.org/)

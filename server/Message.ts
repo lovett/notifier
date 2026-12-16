@@ -11,6 +11,7 @@ export default class Message {
     public readonly url: string = '';
     public readonly received: Date = new Date();
     public readonly publicId: string = '';
+    public readonly recipient: string = '';
     public badge = '';
 
     constructor(data: Partial<Message>) {

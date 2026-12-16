@@ -2,6 +2,7 @@ import bodyParser from 'body-parser';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import path from 'node:path';
+import mqtt from 'mqtt';
 
 import db from './db';
 import archive from './routes/archive';
@@ -20,6 +21,7 @@ import security from './middleware/security';
 import services from './routes/services';
 import verify from './middleware/verify';
 import version from './routes/version';
+import { receiveMQTT } from './helpers/publish-message';
 
 const app = express();
 const router = express.Router();
@@ -39,6 +41,8 @@ app.locals.config = {
         process.env.NOTIFIER_PUBLIC_DIR || path.resolve(__dirname, './public'),
     NOTIFIER_TRUSTED_IPS:
         `127.0.0,::1,${process.env.NOTIFIER_TRUSTED_IPS || ''}`,
+    NOTIFIER_MQTT_BROKER: process.env.NOTIFIER_MQTT_BROKER || '',
+    NOTIFIER_MQTT_TOPIC: process.env.NOTIFIER_MQTT_TOPIC || 'notifier/+',
 };
 
 app.locals.pushClients = new Map();
@@ -135,3 +139,30 @@ server.on('listening', async () => {
     tasks.pruneTokens(1_000 * 60 * 60);
     tasks.markExpiredMessagesRead(1_000 * 60 * 30);
 });
+
+if (app.locals.config.NOTIFIER_MQTT_BROKER) {
+    const mqttClient = mqtt.connect(app.locals.config.NOTIFIER_MQTT_BROKER);
+
+    mqttClient.on('connect', () => {
+        console.log('Connected to MQTT broker');
+        mqttClient.subscribe(app.locals.config.NOTIFIER_MQTT_TOPIC, (err) => {
+            if (err) {
+                console.error(err)
+                return
+            }
+            console.log(`Subscribed to ${app.locals.config.NOTIFIER_MQTT_TOPIC}`);
+        });
+    });
+
+    mqttClient.on('disconnect', () => {
+        console.log('Disconnected from MQTT broker');
+    });
+
+    mqttClient.on('error', (err) => {
+        console.error(err);
+    })
+
+    mqttClient.on('message', (topic, message: Buffer) => {
+        receiveMQTT(app, topic, message);
+    });
+}
