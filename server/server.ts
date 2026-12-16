@@ -98,9 +98,9 @@ app.use(jsonError);
  */
 if (process.argv.length > 2) {
     if (process.argv[2] === 'adduser') {
-        let username = process.argv[3] || '';
-        let password = process.argv[4] || '';
-        if (username == '' || password == '') {
+        const username = process.argv[3] || '';
+        const password = process.argv[4] || '';
+        if (username === '' || password === '') {
             console.error(`Usage: adduser [username] [password]`);
             process.exit(1);
         }

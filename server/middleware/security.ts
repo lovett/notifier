@@ -28,7 +28,7 @@ export default function (
         try {
             const parsedUrl = new URL(config.NOTIFIER_BADGE_BASE_URL);
             csp['img-src'].push(parsedUrl.host);
-        } catch (error) {
+        } catch (_error) {
             console.error('Could not parse NOTIFIER_BADGE_BASE_URL as a URL');
         }
     }
@@ -41,7 +41,7 @@ export default function (
 
         const joinedValues = quotedValues.join(' ');
 
-        return acc + `${k} ${joinedValues};`
+        return `${acc}${k} ${joinedValues}; `
     }, '');
 
     res.setHeader('Content-Security-Policy', cspString);
