@@ -135,13 +135,3 @@ server.on('listening', async () => {
     tasks.pruneTokens(1_000 * 60 * 60);
     tasks.markExpiredMessagesRead(1_000 * 60 * 30);
 });
-
-process.on('SIGTERM', () => {
-    console.log(`\nSIGTERM received. Exiting...`);
-    process.exit(0);
-});
-
-process.on('SIGINT', () => {
-    console.log(`\nSIGINT received. Exiting...`);
-    process.exit(0);
-});
