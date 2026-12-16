@@ -8,4 +8,4 @@ PUBLIC="server/public"
 
 find "$PUBLIC" -type f \( -name "*.css" -o -name "*.js" -o -name "*.html" \) -exec rm {} +
 
-bun --watch build ui/index.html ui/worker.ts --outdir "$PUBLIC"
+bun --watch --trace-warnings build ui/index.html ui/worker.ts --outdir "$PUBLIC"

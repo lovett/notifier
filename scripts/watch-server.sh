@@ -6,4 +6,4 @@ cd "$(dirname "$0")/../"
 
 MAIN=$(jq -r .main package.json)
 
-bun --watch run "$MAIN"
+bun --watch --trace-warnings run "$MAIN"
