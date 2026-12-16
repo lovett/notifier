@@ -33,7 +33,7 @@ app.locals.config = {
     NOTIFIER_BASE_URL: process.env.NOTIFIER_BASE_URL || '/',
     NOTIFIER_DB_DSN:
         process.env.NOTIFIER_DB_DSN ||
-        'socket://notifier@/var/run/postgresql?db=notifier',
+            'postgres://notifier@localhost:5432/notifier',
     NOTIFIER_HTTP_PORT: process.env.NOTIFIER_HTTP_PORT || 8080,
     NOTIFIER_PUBLIC_DIR:
         process.env.NOTIFIER_PUBLIC_DIR || path.resolve(__dirname, './public'),
