@@ -117,31 +117,31 @@ if (process.argv.length > 2) {
 
     console.error('Unknown command');
     process.exit(1);
-} else {
-    /**
-     * Server mode
-     */
-    console.info('Running with the following configuration:');
-    console.table(app.locals.config);
-
-    const server = app.listen(app.locals.config.NOTIFIER_HTTP_PORT);
-
-    server.on('listening', async () => {
-        process.stdout.write(
-            `Listening on port ${app.locals.config.NOTIFIER_HTTP_PORT}\n`,
-        );
-
-        tasks.pruneTokens(1_000 * 60 * 60);
-        tasks.markExpiredMessagesRead(1_000 * 60 * 30);
-    });
-
-    process.on('SIGTERM', () => {
-        console.log(`\nSIGTERM received. Exiting...`);
-        process.exit(0);
-    });
-
-    process.on('SIGINT', () => {
-        console.log(`\nSIGINT received. Exiting...`);
-        process.exit(0);
-    });
 }
+
+/**
+ * Server mode
+ */
+console.info('Running with the following configuration:');
+console.table(app.locals.config);
+
+const server = app.listen(app.locals.config.NOTIFIER_HTTP_PORT);
+
+server.on('listening', async () => {
+    process.stdout.write(
+        `Listening on port ${app.locals.config.NOTIFIER_HTTP_PORT}\n`,
+    );
+
+    tasks.pruneTokens(1_000 * 60 * 60);
+    tasks.markExpiredMessagesRead(1_000 * 60 * 30);
+});
+
+process.on('SIGTERM', () => {
+    console.log(`\nSIGTERM received. Exiting...`);
+    process.exit(0);
+});
+
+process.on('SIGINT', () => {
+    console.log(`\nSIGINT received. Exiting...`);
+    process.exit(0);
+});
