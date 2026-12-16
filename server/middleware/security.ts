@@ -1,10 +1,9 @@
 import type { NextFunction, Request, Response } from 'express';
-import * as url from 'node:url';
-import * as util from 'node:util';
 
-interface CspParams {
-    [key: string]: string[];
-}
+type CspDirective = 'connect-src' | 'default-src' | 'img-src' | 'script-src' | 'style-src';
+type CspParams = Record<CspDirective, string[]>;
+
+const cspQuotables = ['self', 'none', 'unsafe-inline', 'unsafe-eval'];
 
 export default function (
     req: Request,
@@ -17,33 +16,32 @@ export default function (
     res.setHeader('X-Frame-Options', 'DENY');
 
     // Content security policy - http://content-security-policy.com
-    const csp: CspParams = {
+    const csp = {
         'connect-src': ['self', 'data:', 'unsafe-inline'],
         'default-src': ['self'],
         'img-src': ['self', 'data:'],
         'script-src': ['self', 'data:', 'unsafe-inline'],
         'style-src': ['self', 'unsafe-inline'],
-    };
+    } satisfies CspParams;
 
-    if (config.NOTIFIER_BADGE_BASE_URL) {
-        const parsedUrl = url.parse(config.NOTIFIER_BADGE_BASE_URL);
-        if (parsedUrl.host && csp['img-src']) {
+    if (config.NOTIFIER_BADGE_BASE_URL.startsWith('http')) {
+        try {
+            const parsedUrl = new URL(config.NOTIFIER_BADGE_BASE_URL);
             csp['img-src'].push(parsedUrl.host);
+        } catch (error) {
+            console.error('Could not parse NOTIFIER_BADGE_BASE_URL as a URL');
         }
     }
 
-    const cspString = Object.keys(csp).reduce((acc, key) => {
-        const quotables = ['self', 'none', 'unsafe-inline', 'unsafe-eval'];
-
-        const values = (csp[key] || []).map((value) => {
-            if (quotables.indexOf(value) === -1) {
-                return value;
-            }
-
-            return util.format("'%s'", value);
+    const cspString = Object.entries(csp).reduce((acc, [k, v]) => {
+        const quotedValues = v.map((value: string) => {
+            if (cspQuotables.indexOf(value) === -1) return value;
+            return `'${value}'`
         });
 
-        return acc + util.format('%s %s; ', key, values.join(' '));
+        const joinedValues = quotedValues.join(' ');
+
+        return acc + `${k} ${joinedValues};`
     }, '');
 
     res.setHeader('Content-Security-Policy', cspString);
