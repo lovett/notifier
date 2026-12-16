@@ -93,39 +93,30 @@ app.use(app.locals.config.NOTIFIER_BASE_URL, router);
 
 app.use(jsonError);
 
+/**
+ * Command mode, used for admin tasks
+ */
 if (process.argv.length > 2) {
-    /**
-     * Command mode
-     *
-     * argv[0] is the bun executable
-     * argv[1] is the path to this file
-     * argv[2] indicates a command
-     * argv[3...] indicate command arguments
-     */
-    switch (process.argv[2]) {
-        case 'config':
-            console.table(app.locals.config);
-            break;
-
-        case 'adduser':
-            if (process.argv.length !== 5) {
-                console.error('Missing username and password arguments');
-                process.exit(1);
-            }
-
-            db.addUser(process.argv[3] || '', process.argv[4] || '')
-                .then(() => {
-                    console.log('User added');
-                })
-                .finally(() => {
-                    process.exit();
-                });
-            break;
-
-        default:
-            console.error('Unknown command');
+    if (process.argv[2] === 'adduser') {
+        let username = process.argv[3] || '';
+        let password = process.argv[4] || '';
+        if (username == '' || password == '') {
+            console.error(`Usage: adduser [username] [password]`);
             process.exit(1);
+        }
+
+        try {
+            await db.addUser(username, password);
+            console.log('User added');
+            process.exit();
+        } catch (error) {
+            console.error(error)
+            process.exit(1);
+        }
     }
+
+    console.error('Unknown command');
+    process.exit(1);
 } else {
     /**
      * Server mode
