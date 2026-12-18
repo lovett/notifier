@@ -55,7 +55,7 @@ export default function publishMessage(
     let jsonMessage = '';
 
     if (message) {
-        message.urlizeBadge(app.locals.config.NOTIFIER_BADGE_BASE_URL);
+        message.urlizeBadge(app.locals.config.badgeBaseURL);
         jsonMessage = JSON.stringify(message);
         console.info(
             `Publishing ${message.publicId}, localId=${message.localId || 'none'}`,

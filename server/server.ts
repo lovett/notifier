@@ -30,20 +30,16 @@ app.disable('x-powered-by');
 app.enable('trust proxy');
 
 app.locals.config = {
-    NOTIFIER_BADGE_BASE_URL: process.env.NOTIFIER_BADGE_BASE_URL || '/svg',
-    NOTIFIER_BASE_URL: process.env.NOTIFIER_BASE_URL || '/',
-    NOTIFIER_DB_DSN:
-        process.env.NOTIFIER_DB_DSN ||
-            'postgres://notifier@localhost:5432/notifier',
-    NOTIFIER_HTTP_PORT: process.env.NOTIFIER_HTTP_PORT || 8080,
-    NOTIFIER_PUBLIC_DIR:
-        process.env.NOTIFIER_PUBLIC_DIR || path.resolve(__dirname, './public'),
-    NOTIFIER_TRUSTED_IPS:
-        `127.0.0,::1,${process.env.NOTIFIER_TRUSTED_IPS || ''}`,
-    NOTIFIER_MQTT_BROKER: process.env.NOTIFIER_MQTT_BROKER || '',
-    NOTIFIER_MQTT_TOPIC: 'notifier/+',
-    NOTIFIER_TOKEN_CLEANUP_INTERVAL_SECONDS: 3600,
-    NOTIFIER_MESSAGE_CLEANUP_INTERVAL_SECONDS: 1800,
+    badgeBaseURL: process.env.NOTIFIER_BADGE_BASE_URL || '/svg',
+    baseURL: process.env.NOTIFIER_BASE_URL || '/',
+    dbDSN: process.env.NOTIFIER_DB_DSN || 'postgres://notifier@localhost:5432/notifier',
+    httpPort: process.env.NOTIFIER_HTTP_PORT || 8080,
+    publicDir: process.env.NOTIFIER_PUBLIC_DIR || path.resolve(__dirname, './public'),
+    trustedIPs: `127.0.0,::1,${process.env.NOTIFIER_TRUSTED_IPS}`,
+    mqttBroker: process.env.NOTIFIER_MQTT_BROKER || '',
+    mqttTopic: 'notifier/+',
+    tokenCleanupSeconds: 3600,
+    messageCleanupSeconds: 1800,
 };
 
 app.locals.pushClients = new Map();
@@ -67,12 +63,9 @@ app.use(
 
 app.use(noBlanks);
 
-db.connect(app.locals.config.NOTIFIER_DB_DSN);
+db.connect(app.locals.config.dbDSN);
 
-/**
- * Routes
- */
-router.use(asset(app.locals.config.NOTIFIER_PUBLIC_DIR));
+router.use(asset(app.locals.config.publicDir));
 
 router.use(/^\/(login|logout)?$/, index);
 
@@ -94,13 +87,11 @@ router.use('/push', verify, push);
 
 router.use('/version', version);
 
-app.use(app.locals.config.NOTIFIER_BASE_URL, router);
+app.use(app.locals.config.baseURL, router);
 
 app.use(jsonError);
 
-/**
- * Command mode, used for admin tasks
- */
+// Command mode
 if (process.argv.length > 2) {
     if (process.argv[2] === 'adduser') {
         const username = process.argv[3] || '';
@@ -124,21 +115,17 @@ if (process.argv.length > 2) {
     process.exit(1);
 }
 
-/**
- * Server mode
- */
-const server = app.listen(app.locals.config.NOTIFIER_HTTP_PORT);
+// Standard mode
+const server = app.listen(app.locals.config.httpPort);
 
 server.on('listening', async () => {
-    console.log(`Listening on port ${app.locals.config.NOTIFIER_HTTP_PORT}`);
-    console.log(`Trusting messages from ${ app.locals.config.NOTIFIER_TRUSTED_IPS }`);
+    console.log(`Listening on port ${app.locals.config.httpPort}`);
+    console.log(`Trusting messages from ${ app.locals.config.trustedIPs }`);
 
-    tasks.pruneTokens(app.locals.config.NOTIFIER_TOKEN_CLEANUP_INTERVAL_SECONDS);
-    tasks.markExpiredMessagesRead(app.locals.config.NOTIFIER_MESSAGE_CLEANUP_INTERVAL_SECONDS);
+    tasks.pruneTokens(app.locals.config.tokenCleanupSeconds);
+    tasks.markExpiredMessagesRead(app.locals.config.messageCleanupSeconds);
 });
 
-if (!app.locals.config.NOTIFIER_MQTT_BROKER) {
-    console.log('Skipping MQTT');
-} else {
+if (app.locals.config.mqttBroker) {
     await mqtt.connect(app);
 }

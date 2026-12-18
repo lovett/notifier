@@ -7,7 +7,7 @@ import publishMessage from './helpers/publish-message';
 
 export default {
     connect: async (app: express.Application) => {
-        const client = mqtt.connect(app.locals.config.NOTIFIER_MQTT_BROKER);
+        const client = mqtt.connect(app.locals.config.mqttBroker);
 
         client.on('connect', () => {
             onConnect(client, app)
@@ -28,7 +28,7 @@ export default {
 }
 
 function onConnect(client: mqtt.MqttClient, app: express.Application) {
-    const topic = app.locals.config.NOTIFIER_MQTT_TOPIC;
+    const topic = app.locals.config.mqttTopic;
     client.subscribe(topic, (err) => {
         if (err) {
             console.error(err)

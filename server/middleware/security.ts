@@ -24,12 +24,12 @@ export default function (
         'style-src': ['self', 'unsafe-inline'],
     } satisfies CspParams;
 
-    if (config.NOTIFIER_BADGE_BASE_URL.startsWith('http')) {
+    if (config.badgeBaseURL.startsWith('http')) {
         try {
-            const parsedUrl = new URL(config.NOTIFIER_BADGE_BASE_URL);
+            const parsedUrl = new URL(config.badgeBaseURL);
             csp['img-src'].push(parsedUrl.host);
         } catch (_error) {
-            console.error('Could not parse NOTIFIER_BADGE_BASE_URL as a URL');
+            console.error('Could not parse badge base URL as a URL');
         }
     }
 
