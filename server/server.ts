@@ -31,11 +31,10 @@ app.enable('trust proxy');
 
 app.locals.config = {
     badgeBaseURL: process.env.NOTIFIER_BADGE_BASE_URL || '/svg',
-    baseURL: process.env.NOTIFIER_BASE_URL || '/',
     dbDSN: process.env.NOTIFIER_DB_DSN || 'postgres://notifier@localhost:5432/notifier',
     httpPort: process.env.NOTIFIER_HTTP_PORT || 8080,
     publicDir: process.env.NOTIFIER_PUBLIC_DIR || path.resolve(__dirname, './public'),
-    trustedIPs: `127.0.0,::1,${process.env.NOTIFIER_TRUSTED_IPS}`,
+    trustedIPs: `127.0.0,::1,${process.env.NOTIFIER_TRUSTED_IPS || ''}`,
     mqttBroker: process.env.NOTIFIER_MQTT_BROKER || '',
     mqttTopic: 'notifier/+',
     tokenCleanupSeconds: 3600,
@@ -87,7 +86,7 @@ router.use('/push', verify, push);
 
 router.use('/version', version);
 
-app.use(app.locals.config.baseURL, router);
+app.use('/', router);
 
 app.use(jsonError);
 

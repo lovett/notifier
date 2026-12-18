@@ -19,9 +19,6 @@ The application is configured by environment variables. The active configuration
 `NOTIFIER_BADGE_BASE_URL`: Messages can specify a badge icon as a filename. This value determines the rest of the URL.
 Default: `/svg`.
 
-`NOTIFIER_BASE_URL`: The root URL path of the application.
-Default: `/`.
-
 `NOTIFIER_DB_DSN`: The connection string for the Postgres database.
 Default: `postgres://notifier@localhost:5432/notifier`.
 
