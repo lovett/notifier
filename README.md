@@ -99,7 +99,7 @@ The endpoint for sending messages is `/message`. It accepts POST requests with t
 
 **badge**: The filename of a image to use as the message icon.  This file should be available under the base URL set by `NOTIFIER_BADGE_BASE_URL`.
 
-**group**: A keyword used to color-coordinate related messages. Notifier has built-in styling for the following values: computer, email, web, reminder, calendar, sysdown, sysup, chore, financial, timer.
+**group**: A keyword used to color-coordinate related messages. Notifier has built-in styling for the following values: calendar, chore, computer, email, financial, reminder, sysdown, sysup, timer, warning, weather, web.
 
 **localId**: Grouping for consecutive messages. When multiple messages have the same localId, the newest one replaces the others.
 
