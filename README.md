@@ -103,6 +103,8 @@ The endpoint for sending messages is `/message`. It accepts POST requests with t
 
 **localId**: Grouping for consecutive messages. When multiple messages have the same localId, the newest one replaces the others.
 
+**source**: The entity that originated the message, similar to a web browser's user agent.
+
 **title**: The purpose of the message, similar to the subject line of an email. This field is required.
 
 **url**: An offsite link. When set, the notification is clickable in the browser UI.
