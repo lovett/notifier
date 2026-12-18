@@ -66,9 +66,11 @@ Other approaches are possible, but this one is decent.
 ## MQTT
 If the NOTIFIER_MQTT_BROKER environment variable is set, notifier will connect to it at startup and subscribe to the topic `notifier/+`.
 
-MQTT message payloads should contain a JSON string of message fields described above. The MQTT broker should send new messages to `notifier/send`. Remvoals should be sent to `notifier/clear` and specify a localId.
+MQTT message payloads should contain a JSON string of the message fields described above. The MQTT broker should send messages to the `notifier/send` topic. Removals should be sent to `notifier/clear` and specify a localId.
 
-MQTT message payloads must specify a recipient so that notifier can direct them to the intended user. An MQTT message can only have one recipient.
+The recipient field is required for all MQTT payloads. An MQTT message can only have one recipient.
+
+MQTT messages are not subject to `NOTIFIER_TRUSTED_IPS`.
 
 
 ## User setup
