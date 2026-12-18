@@ -10,6 +10,7 @@ do_curl() {
              -d "localId=multi-$group" \
              -d "title=$group group test message" \
              -d "body=Body for $group group" \
+             -d "source=multi-message.sh" \
              "http://localhost:8080/message"
     done
 }

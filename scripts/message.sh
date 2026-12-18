@@ -8,4 +8,5 @@ curl -q -u notifier:notifier \
      -d "title=Test message" \
      -d "url=http://example.com" \
      -d "expiresAt=10 minutes" \
+     -d "source=message.sh" \
      "http://localhost:8080/message"
