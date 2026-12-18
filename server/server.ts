@@ -35,8 +35,6 @@ app.locals.config = {
     trustedIPs: `127.0.0,::1,${process.env.NOTIFIER_TRUSTED_IPS || ''}`,
     mqttDSN: process.env.NOTIFIER_MQTT_BROKER || '',
     mqttTopic: 'notifier/+',
-    tokenCleanupSeconds: 3600,
-    messageCleanupSeconds: 1800,
 };
 
 app.locals.pushClients = new Map();
@@ -119,8 +117,7 @@ server.on('listening', async () => {
     console.log(`Listening on port ${app.locals.config.httpPort}`);
     console.log(`Trusting messages from ${ app.locals.config.trustedIPs }`);
 
-    tasks.pruneTokens(app.locals.config.tokenCleanupSeconds);
-    tasks.markExpiredMessagesRead(app.locals.config.messageCleanupSeconds);
+    tasks.run();
 });
 
 if (app.locals.config.mqttDSN) {

@@ -1,29 +1,16 @@
-import { setTimeout } from 'node:timers/promises';
-
 import db from './db';
 
-export default {
-    pruneTokens: async (intervalSeconds: number) => {
-        while (true) {
-            try {
-                await db.pruneStaleTokens();
-            } catch (error) {
-                console.log(error);
-            } finally {
-                await setTimeout(intervalSeconds * 1000, null, {ref: false});
-            }
-        }
-    },
+// every 30 minutes
+const taskInterval = 30 * 60 * 60 * 1_000;
 
-    markExpiredMessagesRead: async (intervalSeconds: number) => {
-        while (true) {
-            try {
-                await db.markExpiredMessagesRead();
-            } catch (error) {
-                console.log(error);
-            } finally {
-                await setTimeout(intervalSeconds * 1000, null, {ref: false});
-            }
-        }
+async function run() {
+    try {
+        await db.pruneStaleTokens();
+        await db.markExpiredMessagesRead();
+    } catch (error) {
+        console.log(`Task error: ${error}`);
+    } finally {
+        setTimeout(run, taskInterval);
     }
 }
+export default { run, }
