@@ -5,7 +5,6 @@ import path from 'node:path';
 
 import db from './db';
 import archive from './routes/archive';
-import asset from './middleware/asset';
 import auth from './routes/auth';
 import deauth from './routes/deauth';
 import index from './routes/index';
@@ -61,7 +60,7 @@ app.use(
 
 app.use(noBlanks);
 
-router.use(asset(path.resolve(__dirname, './public')));
+app.use(express.static(path.join(__dirname, 'public')));
 
 router.use(/^\/(login|logout)?$/, index);
 
