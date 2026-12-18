@@ -114,7 +114,6 @@ export default {
             }
 
             await pool.query(sqlDelete, [res.rows[0].id]);
-            return true;
         } catch (err) {
             if (err instanceof DatabaseError) {
                 logError(`addUser()`, err);
