@@ -93,8 +93,13 @@ export default {
     },
 
     addUser: async (username: string, password: string): Promise<boolean> => {
-        const sql = `INSERT INTO users (username, password_hash)
-            VALUES ($1, $2) ON CONFLICT DO NOTHING`;
+        const sqlInsert = `INSERT INTO users (username, password_hash)
+        VALUES ($1, $2)
+        ON CONFLICT(username) DO UPDATE
+        SET password_hash=EXCLUDED.password_hash
+        RETURNING id`;
+
+        const sqlDelete = `DELETE FROM tokens WHERE user_id=$1`
 
         const passwordHash = User.hashPassword(password);
 
@@ -103,10 +108,13 @@ export default {
         }
 
         try {
-            const res = await pool.query(sql, [username, passwordHash]);
+            const res = await pool.query(sqlInsert, [username, passwordHash]);
             if (res.rowCount === 0) {
                 return false;
             }
+
+            await pool.query(sqlDelete, [res.rows[0].id]);
+            return true;
         } catch (err) {
             if (err instanceof DatabaseError) {
                 logError(`addUser()`, err);
