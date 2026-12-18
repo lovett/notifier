@@ -2,7 +2,7 @@ import type * as express from 'express';
 import * as http from 'node:http';
 import * as https from 'node:https';
 import db from '../db';
-import Message from '../Message';
+import type Message from '../Message';
 
 function publishWebhook(message: Message, url: string): void {
     const payload = JSON.stringify(message);
@@ -17,10 +17,18 @@ function publishWebhook(message: Message, url: string): void {
         },
     };
 
-    let req = https.request(endpoint, options);
+    let req: http.ClientRequest
 
-    if (endpoint.protocol === 'http:') {
-        req = http.request(endpoint, options);
+    switch (endpoint.protocol) {
+        case 'https:':
+            req = https.request(endpoint, options);
+            break;
+        case 'http:':
+            req = http.request(endpoint, options);
+            break;
+        default:
+            console.error('invalid webhook url');
+            return;
     }
 
     req.on('error', (err) => {
@@ -38,56 +46,7 @@ function publishWebhook(message: Message, url: string): void {
     req.end(payload);
 }
 
-export async function receiveMQTT(
-    app: express.Application,
-    topic: string,
-    buf: Buffer
-) {
-    let message: Message;
-    const [_, action] = topic.split('/', 2);
-
-    if (buf.length === 0) {
-        console.error('Ignoring empty MQTT message');
-        return;
-    }
-
-    try {
-        message = JSON.parse(buf.toString())
-    } catch (_err) {
-        console.error('Unable to parse MQTT message as JSON');
-        return;
-    }
-
-    if (!Object.hasOwn(message, 'recipient')) {
-        console.error('Ignoring MQTT message without recipient');
-    }
-
-    const user = await db.getUser(message.recipient);
-    if (!user) {
-        console.error(`Ignoring MQTT message with unknown recipient: ${message.recipient}`);
-        return;
-    }
-
-    if (action === 'clear') {
-        const publicIds = await db.getRetractableMessageIds(
-            user.id,
-            message.localId,
-        );
-
-        await db.markMessagesRead(user.id, publicIds);
-        for (const id of publicIds) {
-            publishMessage(app, user.id, null, id);
-        }
-    }
-
-    if (action === 'send') {
-        const m = new Message(message);
-        await db.addMessages(user.id, [m]);
-        publishMessage(app, user.id, m);
-    }
-}
-
-function publishMessage(
+export default function publishMessage(
     app: express.Application,
     userId: number,
     message?: Message | null,
@@ -129,5 +88,3 @@ function publishMessage(
         })();
     }
 };
-
-export default publishMessage;

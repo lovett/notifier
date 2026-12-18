@@ -2,7 +2,6 @@ import bodyParser from 'body-parser';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import path from 'node:path';
-import mqtt from 'mqtt';
 
 import db from './db';
 import archive from './routes/archive';
@@ -21,7 +20,7 @@ import security from './middleware/security';
 import services from './routes/services';
 import verify from './middleware/verify';
 import version from './routes/version';
-import { receiveMQTT } from './helpers/publish-message';
+import mqtt from './mqtt';
 
 const app = express();
 const router = express.Router();
@@ -141,27 +140,5 @@ server.on('listening', async () => {
 if (!app.locals.config.NOTIFIER_MQTT_BROKER) {
     console.log('Skipping MQTT');
 } else {
-    const mqttClient = mqtt.connect(app.locals.config.NOTIFIER_MQTT_BROKER);
-
-    mqttClient.on('connect', () => {
-        mqttClient.subscribe(app.locals.config.NOTIFIER_MQTT_TOPIC, (err) => {
-            if (err) {
-                console.error(err)
-                return
-            }
-            console.log(`Subscribed to MQTT topic ${app.locals.config.NOTIFIER_MQTT_TOPIC}`);
-        });
-    });
-
-    mqttClient.on('disconnect', () => {
-        console.log('Disconnected from MQTT broker');
-    });
-
-    mqttClient.on('error', (err) => {
-        console.error(err);
-    })
-
-    mqttClient.on('message', (topic, message: Buffer) => {
-        receiveMQTT(app, topic, message);
-    });
+    await mqtt.connect(app);
 }
