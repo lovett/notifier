@@ -28,9 +28,6 @@ Default: `8080`.
 `NOTIFIER_MQTT_BROKER`: URL of an MQTT broker that will publish messages to the application.
 Default: empty.
 
-`NOTIFIER_PUBLIC_DIR`: The filesystem path of the public directory.
-Default: `./public`.
-
 `NOTIFIER_TRUSTED_IPS`: A comma-separated list of IP addresses or subnets that are allowed to send messages without providing a username/password pair. They can instead use the username for both values. Addresses are matched by string prefix, so `192.168.0` covers that entire subnet. The subnets `127.0.0` and `::1` are always trusted.
 
 
