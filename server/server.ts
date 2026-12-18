@@ -42,7 +42,9 @@ app.locals.config = {
     NOTIFIER_TRUSTED_IPS:
         `127.0.0,::1,${process.env.NOTIFIER_TRUSTED_IPS || ''}`,
     NOTIFIER_MQTT_BROKER: process.env.NOTIFIER_MQTT_BROKER || '',
-    NOTIFIER_MQTT_TOPIC: process.env.NOTIFIER_MQTT_TOPIC || 'notifier/+',
+    NOTIFIER_MQTT_TOPIC: 'notifier/+',
+    NOTIFIER_TOKEN_CLEANUP_INTERVAL_SECONDS: 3600,
+    NOTIFIER_MESSAGE_CLEANUP_INTERVAL_SECONDS: 1800,
 };
 
 app.locals.pushClients = new Map();
@@ -126,31 +128,28 @@ if (process.argv.length > 2) {
 /**
  * Server mode
  */
-console.info('Running with the following configuration:');
-console.table(app.locals.config);
-
 const server = app.listen(app.locals.config.NOTIFIER_HTTP_PORT);
 
 server.on('listening', async () => {
-    process.stdout.write(
-        `Listening on port ${app.locals.config.NOTIFIER_HTTP_PORT}\n`,
-    );
+    console.log(`Listening on port ${app.locals.config.NOTIFIER_HTTP_PORT}`);
+    console.log(`Trusting messages from ${ app.locals.config.NOTIFIER_TRUSTED_IPS }`);
 
-    tasks.pruneTokens(1_000 * 60 * 60);
-    tasks.markExpiredMessagesRead(1_000 * 60 * 30);
+    tasks.pruneTokens(app.locals.config.NOTIFIER_TOKEN_CLEANUP_INTERVAL_SECONDS);
+    tasks.markExpiredMessagesRead(app.locals.config.NOTIFIER_MESSAGE_CLEANUP_INTERVAL_SECONDS);
 });
 
-if (app.locals.config.NOTIFIER_MQTT_BROKER) {
+if (!app.locals.config.NOTIFIER_MQTT_BROKER) {
+    console.log('Skipping MQTT');
+} else {
     const mqttClient = mqtt.connect(app.locals.config.NOTIFIER_MQTT_BROKER);
 
     mqttClient.on('connect', () => {
-        console.log('Connected to MQTT broker');
         mqttClient.subscribe(app.locals.config.NOTIFIER_MQTT_TOPIC, (err) => {
             if (err) {
                 console.error(err)
                 return
             }
-            console.log(`Subscribed to ${app.locals.config.NOTIFIER_MQTT_TOPIC}`);
+            console.log(`Subscribed to MQTT topic ${app.locals.config.NOTIFIER_MQTT_TOPIC}`);
         });
     });
 
