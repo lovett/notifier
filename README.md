@@ -99,7 +99,7 @@ The endpoint for sending messages is `/message`. It accepts POST requests with t
 
 **group**: A keyword used to color-coordinate related messages. Notifier has built-in styling for the following values: computer, email, web, reminder, calendar, sysdown, sysup, chore, financial, timer.
 
-**localId**: A way of grouping related messages. When multiple messages have the same localId, the newest one replaces the others.
+**localId**: Grouping for consecutive messages. When multiple messages have the same localId, the newest one replaces the others.
 
 **title**: The purpose of the message, similar to the subject line of an email. This field is required.
 
