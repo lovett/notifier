@@ -7,7 +7,7 @@ import publishMessage from './helpers/publish-message';
 
 export default {
     connect: async (app: express.Application) => {
-        const client = mqtt.connect(app.locals.config.mqttBroker);
+        const client = mqtt.connect(app.locals.config.mqttDSN);
 
         client.on('connect', () => {
             onConnect(client, app)

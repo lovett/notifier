@@ -34,7 +34,7 @@ app.locals.config = {
     dbDSN: process.env.NOTIFIER_DB_DSN || 'postgres://notifier@localhost:5432/notifier',
     httpPort: process.env.NOTIFIER_HTTP_PORT || 8080,
     trustedIPs: `127.0.0,::1,${process.env.NOTIFIER_TRUSTED_IPS || ''}`,
-    mqttBroker: process.env.NOTIFIER_MQTT_BROKER || '',
+    mqttDSN: process.env.NOTIFIER_MQTT_BROKER || '',
     mqttTopic: 'notifier/+',
     tokenCleanupSeconds: 3600,
     messageCleanupSeconds: 1800,
@@ -61,8 +61,6 @@ app.use(
 
 app.use(noBlanks);
 
-db.connect(app.locals.config.dbDSN);
-
 router.use(asset(path.resolve(__dirname, './public')));
 
 router.use(/^\/(login|logout)?$/, index);
@@ -88,6 +86,8 @@ router.use('/version', version);
 app.use('/', router);
 
 app.use(jsonError);
+
+db.connect(app.locals.config.dbDSN);
 
 // Command mode
 if (process.argv.length > 2) {
@@ -124,6 +124,6 @@ server.on('listening', async () => {
     tasks.markExpiredMessagesRead(app.locals.config.messageCleanupSeconds);
 });
 
-if (app.locals.config.mqttBroker) {
+if (app.locals.config.mqttDSN) {
     await mqtt.connect(app);
 }
