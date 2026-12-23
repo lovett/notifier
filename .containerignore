@@ -2,6 +2,5 @@
 .gitignore
 Containerfile
 Makefile
-biome.json
 schema
 systemd

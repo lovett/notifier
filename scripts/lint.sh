@@ -7,8 +7,8 @@ cd "$(dirname "$0")/../"
 . scripts/vars.sh
 
 lint_server() {
-    echo "Running biome on server files..."
-	$BIOME lint server
+    echo "Running bun lint on server files..."
+	$BUN lint server
 
     echo ""
 
@@ -17,8 +17,8 @@ lint_server() {
 }
 
 lint_ui() {
-    echo "Running biome on ui files..."
-    $BIOME lint ui
+    echo "Running bun lint on ui files..."
+    $BUN lint ui
 
     echo ""
 
