@@ -1,6 +1,0 @@
-.ackrc
-.gitignore
-Containerfile
-Makefile
-schema
-systemd

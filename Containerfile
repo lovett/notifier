@@ -1,28 +1,25 @@
-# Based on https://bun.com/guides/ecosystem/docker
-# See https://hub.docker.com/r/oven/bun for other image variants.
-#
-# Bun image should match scripts/vars.sh
+FROM gcr.io/distroless/base-debian12
 
-FROM docker.io/oven/bun:1.4.2-alpine AS base
+COPY ./notifier /notifier
 
-WORKDIR /usr/src/app
+# RUN bun install --production --frozen-lockfile
+# RUN ls -l server/public
+#RUN bun build --production /usr/src/app/ui/index.html --outdir=/usr/src/app/server/public
+# RUN bun compile \
+#     --external=pg-native \
+#     --external=supports-color \
+#     --outfile=notifier \
+#     --asset server/public \
+#     server/server.ts
 
-FROM base AS build
-
-COPY . .
-
-RUN bun install --production --frozen-lockfile
-RUN bun build --production --outdir=server/public ui/index.html ui/worker.ts
-
-FROM base AS release
 
 ENV NOTIFIER_HTTP_IP=0.0.0.0
 ENV NOTIFIER_DB_DSN=postgres://notifier@host.containers.internal/notifier
 
-COPY --from=build /usr/src/app/server server
+# COPY --from=build /notifier /notifier
 
-USER bun
+#USER bun
 
 EXPOSE 8080/tcp
 
-ENTRYPOINT [ "bun", "run", "server/server.ts" ]
+ENTRYPOINT [ "./notifier" ]
