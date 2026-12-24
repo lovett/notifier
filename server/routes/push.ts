@@ -1,13 +1,12 @@
 import type { Request, Response } from 'express';
 import { Router } from 'express';
 import type User from '../User';
-import * as uuid from 'uuid';
 
 const router = Router();
 
 router.get('/', async (req: Request, res: Response) => {
     const user = req.user as User;
-    const clientId = uuid.v4();
+    const clientId = crypto.randomUUID();
 
     if (!req.app.locals.pushClients.has(user.id)) {
         req.app.locals.pushClients.set(user.id, new Map());

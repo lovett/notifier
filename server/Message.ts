@@ -1,5 +1,3 @@
-import { v4 as uuid } from 'uuid';
-
 export default class Message {
     public deliveryStyle = 'normal';
     public readonly body: string = '';
@@ -18,7 +16,7 @@ export default class Message {
         Object.assign(this, data);
 
         if (!this.publicId) {
-            this.publicId = uuid();
+            this.publicId = crypto.randomUUID();
         }
     }
 
