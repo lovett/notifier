@@ -15,7 +15,7 @@ fi
 
 . scripts/vars.sh
 
-APP_VERSION=$(sh scripts/build.sh)
+APP_VERSION=$(sh scripts/build.sh | tail -n 1)
 
 BUILDAH="buildah"
 
