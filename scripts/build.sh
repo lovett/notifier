@@ -37,3 +37,5 @@ if [ -d ".jj" ]; then
 else
     git checkout -q "$VERSION_FILE"
 fi
+
+echo $APP_VERSION
