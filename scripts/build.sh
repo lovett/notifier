@@ -24,7 +24,7 @@ rm -f server/public/*.html server/public/*.js server/public/*.css
 $BUN build ui/index.html ui/worker.ts --outdir server/public
 
 # Externals for pg-native and supports-color avoid TS100151 warnings.
-bun compile \
+$BUN compile \
     --trim \
     --external=pg-native \
     --external=supports-color \
