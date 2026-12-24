@@ -16,7 +16,7 @@ else
     REV=$(git rev-parse --short=5 HEAD)
 fi
 
-APP_VERSION="$DATE.$REV"
+APP_VERSION="$DATE+$REV"
 
 echo "$APP_VERSION" > "$VERSION_FILE"
 

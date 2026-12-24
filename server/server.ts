@@ -88,6 +88,12 @@ db.connect(app.locals.config.dbDSN);
 
 // Command mode
 if (process.argv.length > 2) {
+    if (process.argv[2] === 'version') {
+        const asset = path.join(__dirname, 'public/version.txt');
+        const version = await Bun.file(asset).text();
+        console.log(version);
+    }
+
     if (process.argv[2] === 'adduser') {
         const username = process.argv[3] || '';
         const password = process.argv[4] || '';

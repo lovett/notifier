@@ -2,6 +2,7 @@
   "compilerOptions": {
     "lib": ["ESNext"],
     "target": "ESNext",
+    "types": ["bun"],
     "module": "Preserve",
     "moduleDetection": "force",
     "allowJs": true,
