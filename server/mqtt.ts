@@ -7,7 +7,9 @@ import publishMessage from './helpers/publish-message';
 
 export default {
     connect: async (app: express.Application) => {
-        const client = mqtt.connect(app.locals.config.mqttDSN);
+        const client = mqtt.connect(app.locals.config.mqttDSN, {
+            reconnectPeriod: 5_000,
+        });
 
         client.on('connect', () => {
             onConnect(client, app)
@@ -29,12 +31,13 @@ export default {
 
 function onConnect(client: mqtt.MqttClient, app: express.Application) {
     const topic = app.locals.config.mqttTopic;
+    console.log('Connected to MQTT broker');
     client.subscribe(topic, (err) => {
         if (err) {
             console.error(err)
             return
         }
-        console.log(`Subscribed to MQTT topic ${topic}`);
+        console.log(`Subscribed to ${topic}`);
     });
 }
 
@@ -43,7 +46,7 @@ function onDisconnect() {
 }
 
 function onError(err: Error) {
-    console.error('MQTT error', err);
+    console.error(err.message);
 }
 
 async function onMessage(app: express.Application, topic: string, buf: Buffer) {
