@@ -1,16 +1,16 @@
 export default class Message {
+    public badge = '';
     public deliveryStyle = 'normal';
+    public source: string = '';
     public readonly body: string = '';
     public readonly expiresAt?: Date = undefined;
     public readonly localId: string = '';
     public readonly title: string = '';
     public readonly group: string = '';
-    public readonly source: string = '';
     public readonly url: string = '';
     public readonly received: Date = new Date();
     public readonly publicId: string = '';
     public readonly recipient: string = '';
-    public badge = '';
 
     constructor(data: Partial<Message>) {
         Object.assign(this, data);

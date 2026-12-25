@@ -95,6 +95,11 @@ async function onMessage(app: express.Application, topic: string, buf: Buffer) {
 
     if (action === 'send') {
         const m = new Message(payloadJSON as Partial<Message>);
+
+        if (m.source === '') {
+            m.source = 'mqtt';
+        }
+
         await db.addMessages(user.id, [m]);
         publishMessage(app, user.id, m);
         return;
